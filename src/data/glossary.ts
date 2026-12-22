@@ -1,0 +1,68 @@
+import { GlossaryTerm } from '../types/legal';
+
+export const GLOSSARY_TERMS: GlossaryTerm[] = [
+  {
+    id: 'gl-obligation',
+    arabic: 'الالتزام',
+    french: 'Obligation',
+    definition: 'واجب قانوني خاص ذو قيمة مالية يربط المدين بالدائن لأداء مالي أو عمل أو امتناع عن عمل.',
+    relatedArticles: ['53', '54', '160'],
+    chapterId: 'ch-1',
+  },
+  {
+    id: 'gl-consentement',
+    arabic: 'التراضي',
+    french: 'Consensualisme / Consentement',
+    definition: 'تطابق إرادتين حرتين على إحداث أثر قانوني.',
+    relatedArticles: ['59', '60', '61'],
+    chapterId: 'ch-3',
+  },
+  {
+    id: 'gl-representation',
+    arabic: 'النيابة في التعاقد',
+    french: 'Représentation',
+    definition: 'حلول إرادة النائب محل إرادة الأصيل مع انصراف الأثر القانوني مباشرة إلى ذمة الأصيل.',
+    relatedArticles: ['73', '74', '75', '76', '77'],
+    chapterId: 'ch-6',
+  },
+  {
+    id: 'gl-adhesion',
+    arabic: 'عقد الإذعان',
+    french: "Contrat d'adhésion",
+    definition: 'عقد يضع فيه الموجب شروطًا مقررة سلفًا لا تقبل المناقشة ويكتفي الطرف الآخر بالتسليم بها.',
+    relatedArticles: ['70', '110', '112'],
+    chapterId: 'ch-2',
+  },
+  {
+    id: 'gl-imprevision',
+    arabic: 'نظرية الظروف الطارئة',
+    french: "Théorie de l'imprévision",
+    definition: 'حوادث استثنائية عامة غير متوقعة تجعل تنفيذ الالتزام مرهقًا لا مستحيلاً، وتخول القاضي ردّه للحد المعقول.',
+    relatedArticles: ['107/3'],
+    chapterId: 'ch-2',
+  },
+  {
+    id: 'gl-nullite',
+    arabic: 'البطلان',
+    french: 'Nullité',
+    definition: 'جزاء مدني يلحق التصرف القانوني وقت تكوينه لاختلال ركن (بطلان مطلق) أو شرط صحة (بطلان نسبي / قابلية للإبطال).',
+    relatedArticles: ['99', '100', '101', '102', '103'],
+    chapterId: 'ch-7',
+  },
+  {
+    id: 'gl-resolution',
+    arabic: 'الفسخ والانفساخ',
+    french: 'Résolution et Résolution de plein droit',
+    definition: 'حل عقد نشأ صحيحًا بسبب إخلال أحد الطرفين بالتنفيذ (الفسخ) أو بسبب استحالة التنفيذ لقوة قاهرة (الانفساخ).',
+    relatedArticles: ['119', '120', '121'],
+    chapterId: 'ch-7',
+  },
+  {
+    id: 'gl-exception',
+    arabic: 'الدفع بالبطلان',
+    french: 'Exception de nullité',
+    definition: 'وسيلة دفاع أزلية لا تسقط بالتقادم لإحباط المطالبة بتنفيذ عقد باطل ما لم يُنفّذ.',
+    relatedArticles: ['102'],
+    chapterId: 'ch-7',
+  },
+];

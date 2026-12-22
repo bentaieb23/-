@@ -1,0 +1,55 @@
+name: Build Hassen Obligations APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Copy Capacitor config and web assets
+        run: |
+          rm -rf .capacitor-build
+          mkdir -p .capacitor-build
+          cp capacitor.config.json .capacitor-build/capacitor.config.json
+          cp -r www .capacitor-build/www
+
+      - name: Initialize Capacitor Android project
+        working-directory: .capacitor-build
+        run: |
+          npm init -y
+          npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0
+          npx cap add android
+          npx cap sync android
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x .capacitor-build/android/gradlew
+
+      - name: Build Android 14 Debug APK
+        working-directory: .capacitor-build/android
+        run: ./gradlew assembleDebug
+
+      - name: Upload app-debug.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: .capacitor-build/android/app/build/outputs/apk/debug/app-debug.apk

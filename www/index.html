@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>حسّان والالتزامات — مختبر القضايا</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --card: #ffffff;
+      --ink: #181a1f;
+      --muted: #525866;
+      --line: #e2dfd7;
+      --accent: #1d4ed8;
+      --warn-bg: #fffbeb;
+      --warn-line: #fde68a;
+      --warn-ink: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      padding: 1rem;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 960px; margin: auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-line);
+      color: var(--warn-ink);
+      font-size: .92rem;
+    }
+    .row { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .9rem; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: .55rem .9rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.alt { background: #e8eaef; color: #181a1f; }
+    .meta { font-size: .88rem; color: var(--muted); margin-bottom: .35rem; }
+    h1 { font-size: 1.35rem; margin: .25rem 0 .6rem; }
+    h2 { font-size: 1.08rem; margin: 0 0 .5rem; }
+    h3 { font-size: .98rem; margin: .85rem 0 .3rem; color: var(--accent); }
+    ul { margin: .25rem 0 .6rem; padding-right: 1.2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { border: 1px solid var(--line); padding: .55rem .6rem; text-align: right; vertical-align: top; }
+    th { background: #f3f4f6; }
+    .table-wrap { overflow-x: auto; }
+    .hidden { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card { border: 1px solid #bbb; break-inside: avoid; }
+      #analysis { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="card warn" id="banner">
+      تنبيه منهجي: النصوص والقضايا المعروضة تحمل وسم <strong>needs_verification</strong> وتعمل محليًا للمراجعة؛ طابق أرقام المواد المعتمدة قبل أي اعتماد نهائي.
+    </div>
+
+    <div class="card">
+      <div class="row no-print" id="tabs"></div>
+      <div class="meta" id="statusLine"></div>
+      <h1 id="title"></h1>
+      <p id="facts"></p>
+      <div class="row no-print" style="margin-bottom:0">
+        <button id="toggleBtn" type="button">كشف التشريح المنهجي</button>
+        <button class="alt" id="matrixBtn" type="button">مصفوفة عوارض الأهلية</button>
+        <button class="alt" id="printBtn" type="button">طباعة / حفظ PDF</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="analysis">
+      <h2>التشريح المنهجي للقضية</h2>
+      <h3>الوقائع المنتجة</h3>
+      <ul id="kept"></ul>
+      <h3>وقائع هامشية (ضوضاء)</h3>
+      <ul id="noise"></ul>
+      <h3>الإشكالات القانونية</h3>
+      <ul id="issues"></ul>
+      <h3>التكييف الأرجح</h3>
+      <p id="primary"></p>
+      <h3>التكييف البديل المستبعد</h3>
+      <p id="alt"></p>
+      <h3>أثر نقص الإثبات</h3>
+      <p id="evidence"></p>
+      <h3>نقطة الضعف / الدفع المحتمل</h3>
+      <p id="weakness"></p>
+      <h3>أخطاء شائعة لدى الطلبة</h3>
+      <ul id="errors"></ul>
+    </div>
+
+    <div class="card hidden" id="matrixCard">
+      <h2>مصفوفة مقارنة عوارض الأهلية (مرجع سريع)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العارض</th>
+              <th>جوهر الخلل</th>
+              <th>أثره على التمييز والأهلية</th>
+              <th>الأثر المبدئي</th>
+              <th>الفخ الامتحاني</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const CASES = [
+      {
+        case_code: "CIV-OBL-CASE-01",
+        status: "draft",
+        version_number: 1,
+        lesson_meta: { unit_title: "العقد والمسؤولية", title: "تنازع الوصف العقدي والتقصيري وعيوب الرضا" },
+        needs_verification: true,
+        raw_facts: "اتفق تاجر مع مقاول على ترميم واجهة محل تجاري خلال شهر مقابل مبلغ مقطوع، وادعى المقاول شفهيًا امتلاك اعتماد فني خاص. سقطت السقالة فألحقت ضررًا بسيارة متوقفة وعامل عابر، وتبيّن غياب الاعتماد، دون عقد مكتوب أو وصل عربون. يُذكر أنهما التقيا في مقهى وكان يرتدي معطفًا رماديًا.",
+        facts_to_keep: ["الادعاء الشفهي بالاعتماد ونفيه لاحقًا.", "سقوط السقالة وإضرارها بالغير.", "غياب العقد المكتوب والوصل."],
+        noise_facts: ["اللقاء في مقهى.", "ارتداء معطف رمادي."],
+        legal_issues: ["هل يرقى الادعاء إلى تدليس؟", "فصل المسؤولية العقدية عن التقصيرية تجاه الغير.", "أثر غياب الإثبات الكتابي على الاسترداد."],
+        primary_characterization: { label: "تراكب وصفين", justification: "إبطال/مسؤولية عقدية في العلاقة الداخلية + مسؤولية تقصيرية تجاه الغير." },
+        alternative_characterization: { label: "البطلان المطلق التلقائي", why_excluded_or_secondary: "التدليس لا يرتب البطلان المطلق بقوة القانون ولا يمتد العقد للغير." },
+        missing_evidence_effect: "يتوقف إثبات العربون وقيمة الاتفاق على قواعد الإثبات المقررة، دون أن يحجب ذلك إثبات الضرر التقصيري للغير.",
+        weakness_or_counter_argument: "المنازعة في جوهرية الاعتماد أو في السببية المباشرة لسقوط السقالة.",
+        common_student_errors: [{ error_type: "خلط المسؤوليتين", consequence: "فقدان الأساس القانوني للتعويض." }]
+      },
+      {
+        case_code: "CIV-OBL-CASE-02",
+        status: "draft",
+        version_number: 1,
+        lesson_meta: { unit_title: "شبه العقود والمسؤولية", title: "الفضالة، الإثراء بلا سبب، والمسؤولية التقصيرية" },
+        needs_verification: true,
+        raw_facts: "أصلح جار سطح منزل أثناء غياب صاحبه لتفادي تسرب وشيك وطالب بنفقات تفوق المعتاد؛ وسكب عامل أجنبي مادة أتلفت حديقة الجار؛ وحوّل المالك مبلغًا بالخطأ إلى حساب مقاول.",
+        facts_to_keep: ["إصلاح ضروري أثناء الغياب مع مطالبة زائدة.", "إتلاف الحديقة بفعل عامل أجنبي.", "تحويل مالي خاطئ بلا مسوغ."],
+        noise_facts: ["سفر المالك صيفًا.", "لون طلاء الجدار."],
+        legal_issues: ["حدود استرداد النفقات في الفضالة.", "التمييز بين دفع غير المستحق والإثراء.", "إسناد إتلاف الحديقة."],
+        primary_characterization: { label: "تفكيك ثلاثي", justification: "فضالة + دفع غير المستحق/إثراء + مسؤولية تقصيرية باستقلالية كاملة." },
+        alternative_characterization: { label: "دمج الكل في إثراء عام", why_excluded_or_secondary: "يُخلّ بقواعد الفضالة وشروط المسؤولية التقصيرية." },
+        missing_evidence_effect: "غياب إثبات الضرورة أو السببية يقلّص مقدار الاسترداد أو يغيّر نطاق التعويض.",
+        weakness_or_counter_argument: "الدفع بأن الإصلاح لم يكن ملجئًا أو تجاوز القدر النافع.",
+        common_student_errors: [{ error_type: "تعميم التعويض", consequence: "الخلط بين الاسترداد والتعويض." }]
+      },
+      {
+        case_code: "CIV-OBL-CASE-03",
+        status: "draft",
+        version_number: 1,
+        lesson_meta: { unit_title: "النيابة والأهلية وعوارضها", title: "تجاوز الوكالة، السفه، ونقص الأهلية المقترن بالغش" },
+        needs_verification: true,
+        raw_facts: "وكيل بتأجير تجاري لسنتين باع عقارًا آخر مع علم المشتري واستلم مقدمًا بلا إيصال؛ وشقيق مبذّر وهب عقارًا دون حجر مُشهر؛ وقاصر مميز استأجر شقة ببطاقة مزورة.",
+        facts_to_keep: ["تجاوز حدود الوكالة مع علم المشتري.", "هبة من مبذّر قبل شهر الحجر.", "تدليس القاصر المميز لإخفاء نقص أهليته."],
+        noise_facts: ["ساعة ذهبية.", "إبرام العقد يوم جمعة."],
+        legal_issues: ["انصراف البيع إلى الأصيل.", "أثر غياب شهر الحجر في السفه.", "جزاء غش القاصر المميز."],
+        primary_characterization: { label: "تفكيك ثلاثي الدوائر", justification: "عدم نفاذ/توقف البيع، فحص السفه وشهره، وموازنة جزاء نقص الأهلية مع الغش." },
+        alternative_characterization: { label: "إبطال تلقائي موحد", why_excluded_or_secondary: "تجاوز النيابة وعوارض الأهلية لهما أنظمة مستقلة." },
+        missing_evidence_effect: "غياب الإيصال يعقّد إثبات المقدم، وغموض تاريخ شهر الحجر يغيّر عبء إثبات السفه.",
+        weakness_or_counter_argument: "الدفع بالإجازة الضمنية للموكّل أو نفي ثبوت التبذير المعلن.",
+        common_student_errors: [{ error_type: "خلط التمييز بالرضا", consequence: "اختيار جزاء غير دقيق." }]
+      },
+      {
+        case_code: "CIV-OBL-CASE-04",
+        status: "draft",
+        version_number: 1,
+        lesson_meta: { unit_title: "النيابة وتعارض المصالح", title: "العقد مع النفس وتجاوز حدود التفويض" },
+        needs_verification: true,
+        raw_facts: "فوّض مالك متجر مديرًا بإبرام عقد توريد بأفضل الأسعار، فقام المدير ببيع بضاعة مملوكة لشركة يملكها هو نفسه إلى المتجر بسعر أعلى من السوق، دون إخطار المالك أو الحصول على إذن مسبق.",
+        facts_to_keep: ["تلاقي صفة الوكيل مع صفة المورد الفعلي.", "غياب الإذن أو الإقرار وارتفاع السعر."],
+        noise_facts: ["تغيير واجهة المتجر في الشهر نفسه."],
+        legal_issues: ["هل يصح التعاقد مع النفس في ظل تعارض المصالح؟", "أثر إجازة الموكّل اللاحقة؟"],
+        primary_characterization: { label: "مخالفة قيود النيابة", justification: "الوكالة لا تمنح رخصة لترجيح مصلحة النائب على حساب الأصيل دون ترخيص صريح." },
+        alternative_characterization: { label: "نفاذ العقد بالوكالة العامة", why_excluded_or_secondary: "الوكالة العامة لا تغطي تلقائيًا تعارض المصالح الصريح." },
+        missing_evidence_effect: "غياب ما يثبت علم الموكّل أو إقراره اللاحق يبقي العقد محل منازعة في النفاذ.",
+        weakness_or_counter_argument: "الدفع بوجود تكاليف شحن استثنائية أو إقرار ضمني.",
+        common_student_errors: [{ error_type: "تجاهل تعارض المصالح", consequence: "معاملة العقد كأي توريد عادي صحيح." }]
+      }
+    ];
+
+    const MATRIX = [
+      ["الجنون", "اضطراب عقلي يذهب بالعقل", "انعدام التمييز في فترات الاستغراق", "يميل للبطلان/انعدام الرضا (مع فحص الإثبات)", "تجاهل فترات الإفاقة أو الإثبات"],
+      ["العته", "اختلال ذهني يضعف الفهم والإدراك", "يتدرّج بحسب التقدير الطبي والقضائي", "يُوزَن بحسب النفع والضرر واحتمال الحجر", "الخلط بينه وبين الجنون المطبق"],
+      ["السفه", "تبذير المال في غير مصلحة", "لا ينفي الذكاء بالضرورة؛ يمس التدبير", "يرتبط بنظام الحجر وشهره", "الإبطال التلقائي للشهرة دون حكم"],
+      ["الغفلة", "سذاجة أو ضعف تحرز في المعاملات", "قد تبقى الأهلية قائمة شكليًا", "لا جزاء تلقائيًا إلا بقيد أو عيب رضا", "اعتبارها عيبًا مستقلًا بلا سند"]
+    ];
+
+    let current = CASES[0];
+
+    function renderTabs() {
+      const el = document.getElementById("tabs");
+      el.innerHTML = CASES.map(c =>
+        `<button class="${c.case_code === current.case_code ? "" : "alt"}" type="button" onclick="selectCase('${c.case_code}')">${c.case_code}</button>`
+      ).join("");
+    }
+
+    function selectCase(code) {
+      current = CASES.find(c => c.case_code === code) || CASES[0];
+      renderTabs();
+      document.getElementById("statusLine").textContent =
+        `${current.lesson_meta.unit_title} • النسخة v${current.version_number} • مراجعة معلّقة: ${current.needs_verification ? "نعم" : "لا"}`;
+      document.getElementById("title").textContent = current.lesson_meta.title;
+      document.getElementById("facts").textContent = current.raw_facts;
+      document.getElementById("kept").innerHTML = current.facts_to_keep.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("noise").innerHTML = current.noise_facts.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("issues").innerHTML = current.legal_issues.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("primary").textContent = `${current.primary_characterization.label} — ${current.primary_characterization.justification}`;
+      document.getElementById("alt").textContent = `${current.alternative_characterization.label} — ${current.alternative_characterization.why_excluded_or_secondary}`;
+      document.getElementById("evidence").textContent = current.missing_evidence_effect;
+      document.getElementById("weakness").textContent = current.weakness_or_counter_argument;
+      document.getElementById("errors").innerHTML = current.common_student_errors.map(e => `<li><strong>${e.error_type}:</strong> ${e.consequence}</li>`).join("");
+    }
+
+    function renderMatrix() {
+      document.getElementById("matrixBody").innerHTML = MATRIX.map(r =>
+        `<tr>${r.map(cell => `<td>${cell}</td>`).join("")}</tr>`
+      ).join("");
+    }
+
+    document.getElementById("toggleBtn").onclick = () =>
+      document.getElementById("analysis").classList.toggle("hidden");
+
+    document.getElementById("matrixBtn").onclick = () =>
+      document.getElementById("matrixCard").classList.toggle("hidden");
+
+    document.getElementById("printBtn").onclick = () => {
+      document.getElementById("analysis").classList.remove("hidden");
+      window.print();
+    };
+
+    renderMatrix();
+    selectCase(current.case_code);
+  </script>
+</body>
+</html>
